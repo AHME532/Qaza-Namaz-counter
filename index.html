@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qaza Tracker</title>
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #EEAECA;
+            background: radial-gradient(circle, rgba(238, 174, 202, 1) 0%, rgba(148, 187, 233, 1) 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+         @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            background: #EEAECA;
+            background: radial-gradient(circle,rgba(148, 187, 233, 1)0%, rgba(238, 174, 202, 1) 100%);
+            padding: 30px;
+            background-size: 400% 400%;
+            animation: gradientING 5s ease infinite;            
+            border-radius: 12px;
+            box-shadow: 0 9px 35px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+         @keyframes gradientING {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }        
+        h1 {
+            text-align: center;
+            color: #f8fafc;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        .namaz-card {
+            background: #f9f9f9;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .namaz-card.locked {
+            background: #e2e8f0;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .namaz-card.locked::after {
+            content: "🔒 Locked (please complete your previous prayers)";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .namaz-card.completed {
+            background: #e8f5e9;
+            border-color: #a5d6a7;
+        }    
+        h2 {
+            color: #34495e;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .status {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        .status span {
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        input[type="number"] {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            outline: none;
+        }
+        button {
+            background: #f877af;
+            color: wheat;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: radial-gradient(circle, rgb(255, 17, 120) 0%, #fa2e5e 100%);
+        }
+        .btn-reset {
+            background: #e67fd1;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn-reset:hover {
+            background: #f4327c;
+        }
+    
+
+        /* Setup screen */
+        .setup-screen {
+            display: none;
+        }
+
+        .setup-screen.active {
+            display: block;
+        }
+
+        .tracker-screen.hidden {
+            display: none;
+        }
+
+        .setup-text {
+            color: #f8fafc;
+            text-align: center;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .setup-group {
+            margin-bottom: 15px;
+        }
+
+        .setup-group label {
+            display: block;
+            color: #34495e;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .setup-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .date-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .date-row input {
+            min-width: 0;
+        }
+
+        .date-row input:first-child,
+        .date-row input:nth-child(2) {
+            flex: 0.75;
+        }
+
+        .date-row input:last-child {
+            flex: 1.2;
+        }
+
+        .btn-start {
+            width: 100%;
+            margin-top: 5px;
+            padding: 11px;
+        }
+
+        .timeline-info {
+            background: rgba(255,255,255,0.55);
+            padding: 10px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            text-align: center;
+            color: #34495e;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-change {
+            width: 100%;
+            margin-top: 10px;
+            background: #8e7cc3;
+        }
+
+        .btn-change:hover {
+            background: #6f5ca8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- FIRST-TIME USER SETUP -->
+    <div class="setup-screen" id="setup-screen">
+        <h1>🕌 Qaza Namaz Tracker</h1>
+
+        <p class="setup-text">
+            Add your Qaza Namaz timeline below. The tracker will help you keep track of your progress and ensure you complete your Qaza prayers in order. 
+        </p>
+
+        <div class="namaz-card">
+            <div class="setup-group">
+                <label>From:</label>
+                <div class="date-row">
+                    <input type="number" id="start-day" min="1" max="31" placeholder="Day">
+                    <input type="number" id="start-month" min="1" max="12" placeholder="Month">
+                    <input type="number" id="start-year" min="1900" max="2100" placeholder="Year">
+                </div>
+            </div>
+
+            <div class="setup-group">
+                <label>To:</label>
+                <div class="date-row">
+                    <input type="number" id="end-day" min="1" max="31" placeholder="Day">
+                    <input type="number" id="end-month" min="1" max="12" placeholder="Month">
+                    <input type="number" id="end-year" min="1900" max="2100" placeholder="Year">
+                </div>
+            </div>
+
+            <button class="btn-start" onclick="createQazaPlan()">Calculate Qaza</button>
+        </div>
+    </div>
+
+    <!-- EXISTING TRACKER UI -->
+    <div class="tracker-screen hidden" id="tracker-screen">
+        <h1>🕌 Qaza Namaz Tracker</h1>
+
+        <div class="timeline-info" id="timeline-info"></div>
+
+        <!-- FAJR SECTION -->
+        <div class="namaz-card" id="fajr-card">
+            <h2>Fajr Qaza's</h2>
+            <div class="status">Remaining Prayers: <span id="fajr-remaining">0</span> / <span id="fajr-total">0</span></div>
+            <div class="input-group">
+                <input type="number" id="fajr-input" placeholder="Enter your today completion of prayers" min="1">
+                <button onclick="updateNamaz('fajr')">Enter</button>
+            </div>
+        </div>
+
+        <!-- ZOHR SECTION -->
+        <div class="namaz-card" id="zohr-card">
+            <h2>Zohr Qaza's</h2>
+            <div class="status">Remaining Prayers: <span id="zohr-remaining">0</span> / <span id="zohr-total">0</span></div>
+            <div class="input-group">
+                <input type="number" id="zohr-input" placeholder="Enter your today completion of prayers" min="1">
+                <button onclick="updateNamaz('zohr')">Enter</button>
+            </div>
+        </div>
+
+        <!-- ASAR SECTION -->
+        <div class="namaz-card" id="asar-card">
+            <h2>Asar Qaza's</h2>
+            <div class="status">Remaining Prayers: <span id="asar-remaining">0</span> / <span id="asar-total">0</span></div>
+            <div class="input-group">
+                <input type="number" id="asar-input" placeholder="Enter your today completion of prayers" min="1">
+                <button onclick="updateNamaz('asar')">Enter</button>
+            </div>
+        </div>
+
+        <!-- MAGHRIB SECTION -->
+        <div class="namaz-card" id="maghrib-card">
+            <h2>Maghrib Qaza's</h2>
+            <div class="status">Remaining Prayers: <span id="maghrib-remaining">0</span> / <span id="maghrib-total">0</span></div>
+            <div class="input-group">
+                <input type="number" id="maghrib-input" placeholder="Enter your today completion of prayers" min="1">
+                <button onclick="updateNamaz('maghrib')">Enter</button>
+            </div>
+        </div>
+
+        <!-- ISHA SECTION -->
+        <div class="namaz-card" id="isha-card">
+            <h2>Isha Qaza's (+ Witr)</h2>
+            <div class="status">Remaining Prayers: <span id="isha-remaining">0</span> / <span id="isha-total">0</span></div>
+            <div class="input-group">
+                <input type="number" id="isha-input" placeholder="Enter your today completion of prayers" min="1">
+                <button onclick="updateNamaz('isha')">Enter</button>
+            </div>
+        </div>
+
+        <button class="btn-reset" onclick="resetData()">Reset All Data</button>
+        <button class="btn-change" onclick="changeTimeline()">Change Qaza Timeline</button>
+    </div>
+
+</div>
+
+<script>
+    /*
+     * New-user flow:
+     * 1. User enters a start date and an end date (day/month/year).
+     * 2. JavaScript counts every calendar day between those dates, including leap days.
+     * 3. Each of the five daily prayers gets that number as its initial quantity.
+     * 4. The same tracker UI then appears.
+     *
+     * Data is saved in localStorage, so refreshing/closing the browser
+     * does not erase the user's progress.
+     */
+
+    const STORAGE_KEY = 'stepQazaTracker';
+    const PLAN_KEY = 'stepQazaTrackerPlan';
+
+    let qazaData = null;
+    let qazaPlan = null;
+
+    function getDaysBetweenDates(startDate, endDate) {
+        // UTC is used so daylight-saving/timezone changes cannot affect the count.
+        const difference = endDate.getTime() - startDate.getTime();
+        return Math.floor(difference / (1000 * 60 * 60 * 24)) + 1;
+    }
+
+    function isValidDate(day, month, year) {
+        const date = new Date(Date.UTC(year, month - 1, day));
+        return (
+            date.getUTCFullYear() === year &&
+            date.getUTCMonth() === month - 1 &&
+            date.getUTCDate() === day
+        );
+    }
+
+    function createQazaPlan() {
+        const startDay = parseInt(document.getElementById('start-day').value);
+        const startMonth = parseInt(document.getElementById('start-month').value);
+        const startYear = parseInt(document.getElementById('start-year').value);
+
+        const endDay = parseInt(document.getElementById('end-day').value);
+        const endMonth = parseInt(document.getElementById('end-month').value);
+        const endYear = parseInt(document.getElementById('end-year').value);
+
+        if (
+            isNaN(startDay) || isNaN(startMonth) || isNaN(startYear) ||
+            isNaN(endDay) || isNaN(endMonth) || isNaN(endYear)
+        ) {
+            alert("Please enter the complete start and end dates.");
+            return;
+        }
+
+        if (!isValidDate(startDay, startMonth, startYear)) {
+            alert("Start date is not valid. Please check the day, month and year.");
+            return;
+        }
+
+        if (!isValidDate(endDay, endMonth, endYear)) {
+            alert("End date is not valid. Please check the day, month and year.");
+            return;
+        }
+
+        const startDate = new Date(Date.UTC(startYear, startMonth - 1, startDay));
+        const endDate = new Date(Date.UTC(endYear, endMonth - 1, endDay));
+
+        if (startDate > endDate) {
+            alert("Start date cannot be after the end date.");
+            return;
+        }
+
+        const totalDays = getDaysBetweenDates(startDate, endDate);
+
+        qazaPlan = {
+            startDay,
+            startMonth,
+            startYear,
+            endDay,
+            endMonth,
+            endYear,
+            totalDays
+        };
+
+        // One qaza of each daily prayer per day.
+        qazaData = {
+            fajr: totalDays,
+            zohr: totalDays,
+            asar: totalDays,
+            maghrib: totalDays,
+            isha: totalDays
+        };
+
+        saveAllData();
+        showTracker();
+        init();
+    }
+
+    function saveAllData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(qazaData));
+        localStorage.setItem(PLAN_KEY, JSON.stringify(qazaPlan));
+    }
+
+    function showSetup() {
+        document.getElementById('setup-screen').classList.add('active');
+        document.getElementById('tracker-screen').classList.add('hidden');
+    }
+
+    function showTracker() {
+        document.getElementById('setup-screen').classList.remove('active');
+        document.getElementById('tracker-screen').classList.remove('hidden');
+    }
+
+    function init() {
+        if (!qazaData || !qazaPlan) {
+            showSetup();
+            return;
+        }
+
+        const types = ['fajr', 'zohr', 'asar', 'maghrib', 'isha'];
+
+        types.forEach(type => {
+            document.getElementById(`${type}-remaining`).innerText = qazaData[type];
+            document.getElementById(`${type}-total`).innerText = qazaPlan.totalDays;
+        });
+
+        document.getElementById('timeline-info').innerText =
+            `Qaza Timeline: ${qazaPlan.startDay}/${qazaPlan.startMonth}/${qazaPlan.startYear} → ${qazaPlan.endDay}/${qazaPlan.endMonth}/${qazaPlan.endYear} | Total Days: ${qazaPlan.totalDays}`;
+
+        checkUnlockLogic();
+    }
+
+    function updateNamaz(type) {
+        const inputField = document.getElementById(`${type}-input`);
+        const value = parseInt(inputField.value);
+
+        if (isNaN(value) || value <= 0) {
+            alert("Please fill the section correctly!");
+            return;
+        }
+
+        if (value > qazaData[type]) {
+            alert("Entered number cannot be greater than remaining prayers");
+            return;
+        }
+
+        qazaData[type] -= value;
+        saveAllData();
+
+        document.getElementById(`${type}-remaining`).innerText = qazaData[type];
+        inputField.value = '';
+
+        checkUnlockLogic();
+    }
+
+    function checkUnlockLogic() {
+        const cards = {
+            fajr: document.getElementById('fajr-card'),
+            zohr: document.getElementById('zohr-card'),
+            asar: document.getElementById('asar-card'),
+            maghrib: document.getElementById('maghrib-card'),
+            isha: document.getElementById('isha-card')
+        };
+
+        Object.values(cards).forEach(card => {
+            card.classList.remove('locked', 'completed');
+        });
+
+        if (qazaData.fajr === 0) {
+            cards.fajr.classList.add('completed');
+        }
+
+        if (qazaData.fajr > 0) {
+            cards.zohr.classList.add('locked');
+        } else if (qazaData.zohr === 0) {
+            cards.zohr.classList.add('completed');
+        }
+
+        if (qazaData.fajr > 0 || qazaData.zohr > 0) {
+            cards.asar.classList.add('locked');
+        } else if (qazaData.asar === 0) {
+            cards.asar.classList.add('completed');
+        }
+
+        if (qazaData.fajr > 0 || qazaData.zohr > 0 || qazaData.asar > 0) {
+            cards.maghrib.classList.add('locked');
+        } else if (qazaData.maghrib === 0) {
+            cards.maghrib.classList.add('completed');
+        }
+
+        if (
+            qazaData.fajr > 0 ||
+            qazaData.zohr > 0 ||
+            qazaData.asar > 0 ||
+            qazaData.maghrib > 0
+        ) {
+            cards.isha.classList.add('locked');
+        } else if (qazaData.isha === 0) {
+            cards.isha.classList.add('completed');
+        }
+    }
+
+    function resetData() {
+        if (confirm("Do you want to reset all your qaza data?")) {
+            // Keep the selected timeline but restore all five prayers
+            // to their original quantity.
+            qazaData = {
+                fajr: qazaPlan.totalDays,
+                zohr: qazaPlan.totalDays,
+                asar: qazaPlan.totalDays,
+                maghrib: qazaPlan.totalDays,
+                isha: qazaPlan.totalDays
+            };
+
+            saveAllData();
+            init();
+        }
+    }
+
+    function changeTimeline() {
+        if (confirm("Changing the timeline will remove your current progress. Continue?")) {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(PLAN_KEY);
+            qazaData = null;
+            qazaPlan = null;
+
+            ['start-day', 'start-month', 'start-year', 'end-day', 'end-month', 'end-year']
+                .forEach(id => document.getElementById(id).value = '');
+
+            showSetup();
+        }
+    }
+
+    // Load saved data. A completely fresh user will see the timeline setup.
+    try {
+        qazaData = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        qazaPlan = JSON.parse(localStorage.getItem(PLAN_KEY));
+    } catch (error) {
+        qazaData = null;
+        qazaPlan = null;
+    }
+
+    if (qazaData && qazaPlan) {
+        showTracker();
+        init();
+    } else {
+        showSetup();
+    }
+</script>
+
+</body>
+</html>
